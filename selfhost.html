@@ -28,7 +28,7 @@
 <main>
   <h1>sunHEN</h1>
   <div class="sub">self-hosted - runs everything from this page</div>
-  <button id="b">تشغيل</button>
+  <button id="b">إعادة التشغيل</button>
   <div id="st">جاهز</div>
   <div style="margin-top:12px;display:flex;gap:10px">
     <button id="optG" class="opt" style="padding:10px 18px;border-radius:8px;border:2px solid #62e28e;background:#0a0a0a;color:#62e28e;font-weight:bold">GoldHEN</button>
@@ -84,7 +84,7 @@
     ["launch", null, "H4.go('LAUNCH')", ['"started":true']]
   ];
 
-  var idx = -1, pending = null, waiter = null, go = false;
+  var idx = -1, pending = null, waiter = null, go = true; /* auto-start */
 
   function load(url, cb){
     var x = new XMLHttpRequest();
@@ -134,17 +134,9 @@
     }
   };
 
-  btn.onclick = function(){
-    if(!go){
-      go = true;
-      btn.disabled = true;
-      btn.textContent = "شغال...";
-      ui("بدأت السلسلة", "");
-      nextStage();
-    } else {
-      location.reload();
-    }
-  };
+  btn.onclick = function(){ location.reload(); };
+  // auto start once the primitive is up
+  nextStage();
 
   var m = document.createElement("script");
   m.type = "module";
