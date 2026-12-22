@@ -28,7 +28,33 @@
 <body>
 <div id="state"></div><div id="out"></div>
 <main>
-  <h1>sunHEN</h1>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 230" width="82%">
+  <defs>
+    <linearGradient id="gSun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d8b4fe"/>
+      <stop offset=".45" stop-color="#9333ea"/>
+      <stop offset="1" stop-color="#581c87"/>
+    </linearGradient>
+    <linearGradient id="gHen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".55" stop-color="#d4d4d8"/>
+      <stop offset="1" stop-color="#71717a"/>
+    </linearGradient>
+  </defs>
+  <!-- underline swoosh -->
+  <path d="M70,182 Q450,156 830,182 L786,200 Q450,176 114,200 Z" fill="#7c3aed"/>
+  <path d="M300,186 L330,196 L360,186 L390,196 L420,186" fill="none" stroke="#c084fc" stroke-width="3"/>
+  <!-- crown -->
+  <path d="M118,74 L134,26 L162,56 L184,14 L206,56 L234,26 L250,74 Z"
+        fill="#9333ea" stroke="#e9d5ff" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="184" cy="14" r="6" fill="#e9d5ff"/>
+  <!-- text -->
+  <text x="86" y="166" font-family="Arial Black, Arial, sans-serif" font-size="112"
+        font-weight="900" fill="url(#gSun)" stroke="#2e1065" stroke-width="4">Sun</text>
+  <text x="356" y="166" font-family="Arial Black, Arial, sans-serif" font-size="112"
+        font-weight="900" fill="url(#gHen)" stroke="#3f3f46" stroke-width="4">HEN</text>
+</svg>
+
   <div class="sub">self-hosted - runs everything from this page</div>
   <button id="b">تشغيل</button>
   <div id="st">جاهز</div>
