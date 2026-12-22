@@ -30,6 +30,10 @@
   <div class="sub">self-hosted - runs everything from this page</div>
   <button id="b">تشغيل</button>
   <div id="st">جاهز</div>
+  <div style="margin-top:12px;display:flex;gap:10px">
+    <button id="optG" class="opt" style="padding:10px 18px;border-radius:8px;border:2px solid #62e28e;background:#0a0a0a;color:#62e28e;font-weight:bold">GoldHEN</button>
+    <button id="optH" class="opt" style="padding:10px 18px;border-radius:8px;border:2px solid #3f3a30;background:#0a0a0a;color:#6b6455;font-weight:bold">HEN 2.2.0</button>
+  </div>
   <div id="log"></div>
 </main>
 <script>
@@ -37,6 +41,29 @@
   var logBox = document.getElementById("log"),
       stBox  = document.getElementById("st"),
       btn    = document.getElementById("b");
+
+  /* payload choice: route the chain's payload fetches to the chosen file */
+  var choice = "goldhen";
+  var _fetch = window.fetch;
+  window.fetch = function(u, o){
+    u = String(u);
+    if(u.indexOf("payload.bin") >= 0 || u.indexOf("sunhen_net.bin") >= 0){
+      u = (choice === "hen") ? "./payload_hen.bin" : "./payload.bin";
+    }
+    return _fetch.call(window, u, o);
+  };
+  document.getElementById("optG").onclick = function(){
+    choice = "goldhen";
+    this.style.borderColor = "#62e28e"; this.style.color = "#62e28e";
+    var h = document.getElementById("optH");
+    h.style.borderColor = "#3f3a30"; h.style.color = "#6b6455";
+  };
+  document.getElementById("optH").onclick = function(){
+    choice = "hen";
+    this.style.borderColor = "#62e28e"; this.style.color = "#62e28e";
+    var g = document.getElementById("optG");
+    g.style.borderColor = "#3f3a30"; g.style.color = "#6b6455";
+  };
 
   function ui(txt, cls){
     var d = document.createElement("div");

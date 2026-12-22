@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
   // ===================================================================
   // H4 -- the 14.04 HEN loader for the zrm page.
   //
@@ -81,10 +81,9 @@
     var head = ""; for (var k = 0; k < 6; k++) head += hx2(b[k]);
 
     var g = {
-      bytes:      (n === WANT_BYTES),
+      bytes_min:  (n > 0x1000),
       head_e9:    (b[0] === 0xe9),
-      entry:      (H.entry === WANT_ENTRY),
-      chunks:     (H.chunks === Math.ceil(WANT_BYTES / CH)),
+      chunks:     (H.chunks === Math.ceil(n / CH)),
     };
     var fails = [];
     for (var kk in g) if (!g[kk]) fails.push(kk);
