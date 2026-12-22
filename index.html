@@ -92,6 +92,14 @@
   ];
 
   var idx = -1, pending = null, waiter = null, go = false;
+  var tries = parseInt(localStorage.getItem("sunhen_auto") || "0", 10);
+  var sent = false, got = false;
+  function retry(ms){
+    tries++;
+    localStorage.setItem("sunhen_auto", tries);
+    stBox.textContent = "إعادة محاولة تلقائية " + tries + "/2 ...";
+    setTimeout(function(){ location.reload(); }, ms);
+  }
 
   function load(url, cb){
     var x = new XMLHttpRequest();
@@ -108,7 +116,7 @@
   function nextStage(){
     idx++;
     if(idx >= stages.length){ ui("انتهت المراحل", "ok"); return; }
-    var st = stages[idx];
+    var st = stages[idx]; got = true;
     var feed = function(){
       stBox.textContent = "المرحلة " + (idx+1) + " من " + stages.length + ": " + st[0];
       ui("== " + st[0], "");
@@ -123,31 +131,38 @@
   }
 
   window.__SELFHOST = {
-    next: function(){
+    next: function(){ sent = true;
       if(pending !== null){ var c = pending; pending = null; return Promise.resolve({ s: 200, t: c }); }
       return new Promise(function(res){
         waiter = function(t){ res(t === null ? { s: 404, t: "" } : { s: 200, t: t }); };
       });
     },
     result: function(out){
-      var st = stages[idx];
+      var st = stages[idx]; got = true;
       var s = String(out || "");
       var ok = true;
       for(var i = 0; i < st[3].length; i++) if(s.indexOf(st[3][i]) < 0) ok = false;
       ui((ok ? "PASS  " : "FAIL  ") + s.substring(0, 120), ok ? "ok" : "bad");
-      if(!ok){ stBox.textContent = "توقف - فشل في: " + st[0] + " - أعد تحميل الصفحة للمحاولة مرة ثانية"; return; }
+      if(!ok){ if(idx === 0 && tries < 2){ retry(1500); return; } stBox.textContent = "توقف - فشل في: " + st[0] + " - أعد تشغيل السوني وافتح الصفحة من جديد"; return; }
       nextStage();
       if(waiter && pending !== null){ var w = waiter; waiter = null; var c = pending; pending = null; w(c); }
     }
   };
 
-  btn.onclick = function(){
+btn.onclick = function(){
     if(!go){
       go = true; btn.disabled = true; btn.textContent = "شغال...";
       ui("بدأت السلسلة", "");
       nextStage();
+      setTimeout(function(){
+        if(sent && !got && tries < 2) retry(500);
+      }, 300000);
     } else location.reload();
   };
+  if(tries > 0){
+    ui("محاولة تلقائية " + (tries + 1), "");
+    btn.onclick();
+  }
 
   var m = document.createElement("script");
   m.type = "module";
