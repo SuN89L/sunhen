@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sunHEN selfhost</title>
+<style>
+  body{margin:0;min-height:100%;background:#0b0d10 url("sun891_bg.jpeg") no-repeat center center fixed;
+    -webkit-background-size:cover;background-size:cover;color:#f2ede0;
+    font:16px Arial,Tahoma,sans-serif}
+  main{min-height:100%;background:rgba(0,0,0,.62);padding:26px 16px;
+    display:flex;flex-direction:column;align-items:center}
+  h1{color:#f5b940;margin:0;letter-spacing:2px}
+  .sub{color:#8a8578;font-size:12px;margin:4px 0 18px}
+  #b{width:70vw;max-width:380px;padding:22px;border:3px solid #f5f5f2;border-radius:8px;
+     background:#0a0a0a;color:#f5b940;font-size:30px;font-weight:900;letter-spacing:3px}
+  #b[disabled]{color:#3f3a30;border-color:#3f3a30}
+  #st{margin-top:14px;color:#8a8578;font-size:13px}
+  #log{width:90vw;max-width:560px;height:220px;margin-top:14px;overflow:hidden;
+    background:#050505;border:1px solid #222;padding:6px 8px;
+    font:11px/1.7 Consolas,monospace;direction:ltr;text-align:left;color:#7c776a}
+  #log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #log div.ok{color:#62e28e}
+  #log div.bad{color:#ff756d}
+</style>
+</head>
+<body>
+<main>
+  <h1>sunHEN</h1>
+  <div class="sub">self-hosted - runs everything from this page</div>
+  <button id="b">تشغيل</button>
+  <div id="st">جاهز</div>
+  <div id="log"></div>
+</main>
+<script>
+(function(){
+  var logBox = document.getElementById("log"),
+      stBox  = document.getElementById("st"),
+      btn    = document.getElementById("b");
+
+  function ui(txt, cls){
+    var d = document.createElement("div");
+    if(cls) d.className = cls;
+    d.textContent = txt;
+    logBox.appendChild(d);
+    while(logBox.childNodes.length > 14) logBox.removeChild(logBox.firstChild);
+  }
+
+  /* the same stage sequence the local server runs */
+  var stages = [
+    ["kernel chain", "stages/01_fire_bh.js", null, ['"JLE":true', '"bad":0,"sy_call":true']],
+    ["safe-exit", null, '(function(){return JSON.stringify({safe:window.__SR_SAFE===true,verdict:(window.__SR&&window.__SR.VERDICT)||null});})()', ['"verdict":"SAFE-TO-DIE"']],
+    ["HEN loader", "stages/02_hen_def.js", null, ["H4 ready"]],
+    ["allowlist", null, "H4.load()", ['"passed":true']],
+    ["map + copy", null, "H4.mapit()", ['"spotBad":0']],
+    ["read-back", null, "H4.check()", ['"ready":true']],
+    ["launch", null, "H4.go('LAUNCH')", ['"started":true']]
+  ];
+
+  var idx = -1, pending = null, waiter = null, go = false;
+
+  function load(url, cb){
+    var x = new XMLHttpRequest();
+    x.open("GET", url + (url.indexOf("?")<0?"?":"&") + "_=" + (+new Date()), true);
+    x.onreadystatechange = function(){ if(x.readyState === 4) cb(x.responseText); };
+    x.send(null);
+  }
+
+  function deliver(txt){
+    pending = txt;
+    if(waiter){ var w = waiter; waiter = null; w(txt); }
+  }
+
+  function nextStage(){
+    idx++;
+    if(idx >= stages.length){ ui("انتهت المراحل", "ok"); return; }
+    var st = stages[idx];
+    var feed = function(){
+      stBox.textContent = "المرحلة " + (idx+1) + " من " + stages.length + ": " + st[0];
+      ui("== " + st[0], "");
+      if(st[1]) load(st[1], deliver);
+      else deliver(st[2]);
+    };
+    if(!go){
+      var iv = setInterval(function(){
+        if(go){ clearInterval(iv); feed(); }
+      }, 300);
+    } else feed();
+  }
+
+  window.__SELFHOST = {
+    next: function(){
+      if(pending !== null){ var c = pending; pending = null; return Promise.resolve({ s: 200, t: c }); }
+      return new Promise(function(res){
+        waiter = function(t){ res(t === null ? { s: 404, t: "" } : { s: 200, t: t }); };
+      });
+    },
+    result: function(out){
+      var st = stages[idx];
+      var s = String(out || "");
+      var ok = true;
+      for(var i = 0; i < st[3].length; i++) if(s.indexOf(st[3][i]) < 0) ok = false;
+      ui((ok ? "PASS  " : "FAIL  ") + s.substring(0, 120), ok ? "ok" : "bad");
+      if(!ok){ stBox.textContent = "توقف - فشل في: " + st[0]; btn.disabled = false; btn.textContent = "إعادة"; return; }
+      nextStage();
+      if(waiter && pending !== null){ var w = waiter; waiter = null; var c = pending; pending = null; w(c); }
+    }
+  };
+
+  btn.onclick = function(){
+    if(!go){
+      go = true;
+      btn.disabled = true;
+      btn.textContent = "شغال...";
+      ui("بدأت السلسلة", "");
+      nextStage();
+    } else {
+      location.reload();
+    }
+  };
+
+  var m = document.createElement("script");
+  m.type = "module";
+  m.src = "./chain_afunix.js?v=selfhost-" + (+new Date());
+  document.body.appendChild(m);
+})();
+</script>
+</body>
+</html>
