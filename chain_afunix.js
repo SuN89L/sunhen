@@ -11,6 +11,7 @@ const stateEl = document.getElementById("state");
 const lines = [];
 
 function post(tag, detail) {
+    if (window.__SELFHOST) return; /* no server to log to */
     try {
         const x = new XMLHttpRequest();
         x.open("POST", "t", true);
@@ -3268,6 +3269,7 @@ function makeRpc(worker) {
                             error: error || null });
                     };
                     try {
+                        if (window.__SELFHOST) { done(true, 200, null); return; }
                         const x = new XMLHttpRequest();
                         x.open("POST", "/t", true);
                         x.timeout = 5000;
