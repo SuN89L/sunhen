@@ -134,6 +134,15 @@
 
   window.__SELFHOST = {
     next: function(){ sent = true;
+      if(!window.__settled){
+        window.__settled = true;
+        return new Promise(function(res){
+          setTimeout(function(){
+            if(pending !== null){ var c = pending; pending = null; res({ s: 200, t: c }); }
+            else waiter = function(t){ res(t === null ? { s: 404, t: "" } : { s: 200, t: t }); };
+          }, 20000);
+        });
+      }
       if(pending !== null){ var c = pending; pending = null; return Promise.resolve({ s: 200, t: c }); }
       return new Promise(function(res){
         waiter = function(t){ res(t === null ? { s: 404, t: "" } : { s: 200, t: t }); };
