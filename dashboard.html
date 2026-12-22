@@ -1,0 +1,544 @@
+﻿<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sunHEN</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b0f14;
+    --panel: #10161e;
+    --panel2: #141c26;
+    --line: #1e2a38;
+    --txt: #dfe8f2;
+    --dim: #7b8ea3;
+    --sun: #f5b940;
+    --sun2: #ffd97a;
+    --ok: #38c172;
+    --bad: #e05353;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font-family: Arial, Tahoma, sans-serif; }
+  header {
+    display:flex; align-items:center; gap:12px; padding:12px 18px;
+    background:linear-gradient(180deg,#131a22,#0d1218); border-bottom:1px solid var(--line);
+    position:sticky; top:0; z-index:10; flex-wrap:wrap;
+  }
+  header .logo { font-size:24px; font-weight:bold; color:var(--sun); letter-spacing:1px; }
+  header .logo span { color:var(--txt); }
+  header .sub { color:var(--dim); font-size:12px; }
+  .langs { margin-inline-start:auto; display:flex; gap:6px; }
+  .langs button {
+    background:var(--panel2); color:var(--dim); border:1px solid var(--line);
+    border-radius:8px; padding:6px 10px; cursor:pointer; font-size:12px;
+  }
+  .langs button.active { color:#111; background:var(--sun); border-color:var(--sun); font-weight:bold; }
+  nav { display:flex; gap:8px; padding:10px 18px; background:var(--panel); border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  nav button {
+    background:transparent; color:var(--dim); border:1px solid transparent; border-radius:8px;
+    padding:8px 14px; cursor:pointer; font-size:14px;
+  }
+  nav button.active { color:var(--sun); border-color:var(--line); background:var(--panel2); }
+  main { padding:16px 18px 60px; max-width:960px; margin:0 auto; }
+  .tab { display:none; }
+  .tab.active { display:block; }
+  .card {
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:16px 18px; margin-bottom:14px;
+  }
+  .card h3 { margin:0 0 10px; font-size:16px; color:var(--sun); }
+  .card p { margin:6px 0; color:var(--dim); font-size:13px; line-height:1.7; }
+  .btn {
+    display:inline-block; background:var(--sun); color:#141414; font-weight:bold;
+    border:0; border-radius:10px; padding:11px 18px; cursor:pointer; font-size:14px;
+    text-decoration:none;
+  }
+  .btn.secondary { background:var(--panel2); color:var(--txt); border:1px solid var(--line); }
+  .btn.danger { background:transparent; color:var(--bad); border:1px solid var(--bad); }
+  .btn:disabled { opacity:.45; cursor:not-allowed; }
+  input[type=text], input[type=url], select, textarea {
+    background:var(--panel2); color:var(--txt); border:1px solid var(--line);
+    border-radius:8px; padding:9px 11px; font-size:14px; width:100%;
+  }
+  label.fld { display:block; margin:10px 0 4px; color:var(--dim); font-size:12px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .row > * { flex:1 1 160px; }
+  .row .btn { flex:0 0 auto; }
+  .note { color:var(--dim); font-size:12px; margin-top:8px; line-height:1.6; }
+  .warn { color:var(--sun2); }
+  .game-group { border:1px solid var(--line); border-radius:10px; margin-bottom:10px; overflow:hidden; }
+  .game-head { display:flex; align-items:center; gap:10px; padding:10px 14px; background:var(--panel2); }
+  .game-head b { color:var(--sun2); }
+  .game-head .gid { color:var(--dim); font-size:11px; }
+  .game-head button { margin-inline-start:auto; }
+  .mod-item { display:flex; align-items:center; gap:10px; padding:9px 14px; border-top:1px solid var(--line); font-size:13px; flex-wrap:wrap; }
+  .mod-item .nm { font-weight:bold; min-width:120px; }
+  .mod-item .lnk { color:#7ab8ff; text-decoration:none; font-size:12px; word-break:break-all; }
+  .mod-item .nt { color:var(--dim); font-size:12px; }
+  .mod-item .sp { margin-inline-start:auto; display:flex; gap:6px; }
+  .tag { font-size:10px; padding:2px 8px; border-radius:6px; border:1px solid var(--line); color:var(--dim); }
+  .tag.on { color:var(--ok); border-color:var(--ok); }
+  .empty { color:var(--dim); font-size:13px; padding:14px; text-align:center; }
+  .toast {
+    position:fixed; bottom:18px; left:50%; transform:translateX(-50%);
+    background:var(--panel2); border:1px solid var(--sun); color:var(--txt);
+    padding:10px 18px; border-radius:10px; font-size:13px; display:none; z-index:99;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">sun<span>HEN</span></div>
+  <div class="sub">v0.1</div>
+  <div class="langs" id="langs">
+    <button data-lang="ar">ط¹ط±ط¨ظٹ</button>
+    <button data-lang="en">EN</button>
+    <button data-lang="fr">FR</button>
+    <button data-lang="es">ES</button>
+  </div>
+</header>
+
+<nav>
+  <button class="active" data-tab="home" data-i18n="nav_home"></button>
+  <button data-tab="mods" data-i18n="nav_mods"></button>
+  <button data-tab="settings" data-i18n="nav_settings"></button>
+</nav>
+
+<main>
+
+  <!-- ================= HOME ================= -->
+  <section class="tab active" id="tab-home">
+    <div class="card">
+      <h3 data-i18n="hen_title"></h3>
+      <p data-i18n="hen_desc"></p>
+      <a class="btn" href="http://192.168.1.49:1992/start.html" data-i18n="hen_launch"></a>
+      <p class="note" data-i18n="hen_note"></p>
+    </div>
+
+    <div class="card">
+      <h3 data-i18n="spoof_title"></h3>
+      <p data-i18n="spoof_desc"></p>
+      <label class="fld" data-i18n="spoof_pick"></label>
+      <div class="row">
+        <select id="spoofSel">
+          <option value="">--</option>
+          <option>14.05</option>
+          <option>14.04</option>
+          <option>14.03</option>
+          <option>14.02</option>
+          <option>14.00</option>
+        </select>
+        <input type="text" id="spoofCustom" placeholder="14.xx" style="max-width:110px">
+        <button class="btn secondary" id="spoofSave" data-i18n="save"></button>
+      </div>
+      <p class="note warn" data-i18n="spoof_note"></p>
+    </div>
+    <div class="card">
+      <h3 data-i18n="status_title"></h3>
+      <div id="devInfo" class="note"></div>
+    </div>
+
+    <div class="card">
+      <h3 data-i18n="svc_title"></h3>
+      <p data-i18n="svc_desc"></p>
+    </div>
+  </section>
+  <section class="tab" id="tab-mods">
+    <div class="card">
+      <h3 data-i18n="mods_title"></h3>
+      <p data-i18n="mods_desc"></p>
+      <label class="fld" data-i18n="mods_game"></label>
+      <div class="row">
+        <input type="text" id="gameId" placeholder="CUSA00000">
+        <input type="text" id="gameTitle" placeholder="Game name">
+        <button class="btn" id="gameAdd" data-i18n="add"></button>
+      </div>
+    </div>
+
+    <div id="gameList"></div>
+
+    <div class="card">
+      <h3 data-i18n="backup_title"></h3>
+      <div class="row">
+        <button class="btn secondary" id="exportBtn" data-i18n="export"></button>
+        <button class="btn secondary" id="importBtn" data-i18n="import"></button>
+        <input type="file" id="importFile" accept=".json" style="display:none">
+      </div>
+      <p class="note" data-i18n="backup_note"></p>
+    </div>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section class="tab" id="tab-settings">
+    <div class="card">
+      <h3 data-i18n="set_lang"></h3>
+      <div class="row" id="langs2">
+        <button class="btn secondary" data-lang="ar">ط¹ط±ط¨ظٹ</button>
+        <button class="btn secondary" data-lang="en">English</button>
+        <button class="btn secondary" data-lang="fr">Franأ§ais</button>
+        <button class="btn secondary" data-lang="es">Espaأ±ol</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3 data-i18n="set_data"></h3>
+      <p data-i18n="set_data_desc"></p>
+      <button class="btn danger" id="wipeBtn" data-i18n="set_wipe"></button>
+    </div>
+    <div class="card">
+      <h3>sunHEN</h3>
+      <p data-i18n="about"></p>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------------- i18n ---------------- */
+  var I18N = {
+    ar: {
+      nav_home: "ط§ظ„ط±ط¦ظٹط³ظٹط©", nav_mods: "ط§ظ„ظ…ظˆط¯ط§طھ", nav_settings: "ط§ظ„ط¥ط¹ط¯ط§ط¯ط§طھ",
+      hen_title: "طھط´ط؛ظٹظ„ HEN",
+      hen_desc: "ط§ظپطھط­ ظ…ط­ط±ظƒ ط§ظ„ط¬ظٹظ„ط¨ط±ظٹظƒ (ط³ظ„ط³ظ„ط© 14.04) ظˆط´ط؛ظ„ ط§ظ„ظ€ HEN ط¹ظ„ظ‰ ط¬ظ‡ط§ط²ظƒ.",
+      hen_launch: "طھط´ط؛ظٹظ„ HEN",
+      hen_note: "طھط£ظƒط¯ ط£ظ† ط§ظ„ط´ط¨ظƒط© ظ…طھطµظ„ط© ظˆط£ظ†ظƒ ط¹ظ„ظ‰ ط§ظ„ط¥طµط¯ط§ط± ط§ظ„ظ…ط¯ط¹ظˆظ…. ط§ظ„ظ…ط­ط±ظƒ ظٹظپط­طµ ط§ظ„ط¥طµط¯ط§ط± طھظ„ظ‚ط§ط¦ظٹط§ظ‹.",
+      spoof_title: "ط§ظ„ط³ط¨ظˆظپط±",
+      spoof_desc: "ط§ط®طھط± ط§ظ„ط¥طµط¯ط§ط± ط§ظ„ظ„ظٹ طھط¨ظٹ ط§ظ„ط¬ظ‡ط§ط² ظٹط¸ظ‡ط±ظ‡طŒ ظˆظٹط­ظپط¸ ط§ط®طھظٹط§ط±ظƒ.",
+      spoof_pick: "ط§ظ„ط¥طµط¯ط§ط±",
+      spoof_note: "ط§ظ„ط³ط¨ظˆظپ ظ„ط§ ظٹظپطھط­ PSN: ط³ظˆظ†ظٹ طھطھط­ظ‚ظ‚ ظ…ظ† ط§ظ„ط¥طµط¯ط§ط± ظ…ظ† ط³ظٹط±ظپط±ظ‡ط§ ظˆظ‚طھ ط§ظ„ط¯ط®ظˆظ„.",
+      status_title: "ط­ط§ظ„ط© ط§ظ„ط¬ظ‡ط§ط²",
+      svc_title: "ط®ط¯ظ…ط§طھ HEN",
+      svc_desc: "ط¹ظ†ط¯ طھط´ط؛ظٹظ„ HEN طھظپطھط­ طھظ„ظ‚ط§ط¦ظٹط§ظ‹: FTP ط¹ظ„ظ‰ ط§ظ„ظ…ظ†ظپط° 2121 (ط¯ط®ظˆظ„ ظ…ط¬ظ‡ظˆظ„) ظˆ BinLoader ط¹ظ„ظ‰ 9090 ظ„ط§ط³طھظ‚ط¨ط§ظ„ ط§ظ„ظ€ payloads.",
+      save: "ط­ظپط¸", add: "ط¥ط¶ط§ظپط©",
+      mods_title: "ظ…ظˆط¯ط§طھ ط§ظ„ط£ظ„ط¹ط§ط¨",
+      mods_desc: "ط£ط¶ظپ ط£ظ„ط¹ط§ط¨ظƒ ظˆظ…ظˆط¯ط§طھظ‡ط§ (ط§ط³ظ… + ط±ط§ط¨ط· + ظ…ظ„ط§ط­ط¸ط§طھ). ظƒظ„ ط´ظٹ ظٹظ†ط­ظپط¸ ظپظٹ ظ…طھطµظپط­ ط§ظ„ط³ظˆظ†ظٹ.",
+      mods_game: "ط§ظ„ظ„ط¹ط¨ط© (ظ…ط¹ط±ظپ + ط§ط³ظ…)",
+      backup_title: "ظ†ط³ط® ط§ط­طھظٹط§ط·ظٹ",
+      export: "طھطµط¯ظٹط± JSON", import: "ط§ط³طھظٹط±ط§ط¯ JSON",
+      backup_note: "طµط¯ظ‘ط± ظ‚ط§ط¦ظ…طھظƒ ظ„ظ…ظ„ظپ ظˆط§ط­ظپط¸ظ‡ط§طŒ ط£ظˆ ط§ط³طھظˆط±ط¯ظ‡ط§ ظپظٹ ط¬ظ‡ط§ط² ط«ط§ظ†ظٹ.",
+      set_lang: "ط§ظ„ظ„ط؛ط©", set_data: "ط§ظ„ط¨ظٹط§ظ†ط§طھ",
+      set_data_desc: "ط­ط°ظپ ظƒظ„ ط§ظ„ظ…ظˆط¯ط§طھ ظˆط§ظ„ط¥ط¹ط¯ط§ط¯ط§طھ ط§ظ„ظ…ط­ظپظˆط¸ط© ظ…ظ† ظ‡ط°ط§ ط§ظ„ظ…طھطµظپط­.",
+      set_wipe: "ط­ط°ظپ ظƒظ„ ط§ظ„ط¨ظٹط§ظ†ط§طھ",
+      about: "sunHEN - ظˆط§ط¬ظ‡طھظƒ ط§ظ„ط®ط§طµط© ظ„طھط´ط؛ظٹظ„ HEN ظˆط¥ط¯ط§ط±ط© ظ…ظˆط¯ط§طھ ط§ظ„ط£ظ„ط¹ط§ط¨ ط¹ظ„ظ‰ PS4 ط§ظ„ظ…ط¬ط¨ظ‘ط±. ظ…ط¨ظ†ظٹط© ط¹ظ„ظ‰ ط³ظ„ط³ظ„ط© ط§ط³طھط؛ظ„ط§ظ„ 14.04 ط§ظ„ظ…ط¹ظ„ظ†ط©.",
+      add_mod: "ط¥ط¶ط§ظپط© ظ…ظˆط¯", mod_name: "ط§ظ„ط§ط³ظ…", mod_url: "ط±ط§ط¨ط· / ظ…ط³ط§ط±", mod_note: "ظ…ظ„ط§ط­ط¸ط©",
+      no_games: "ظ…ط§ ط£ط¶ظپطھ ط£ظ„ط¹ط§ط¨ ط¨ط¹ط¯ - ط£ط¶ظپ ظ„ط¹ط¨ط© ظ…ظ† ظپظˆظ‚.", no_mods: "ظ…ط§ ظپظٹظ‡ ظ…ظˆط¯ط§طھ ظ„ظ‡ط°ظٹ ط§ظ„ظ„ط¹ط¨ط©.",
+      del: "ط­ط°ظپ", on: "ظ…ظپط¹ظ‘ظ„", off: "ظ…ظˆظ‚ظˆظپ", saved: "طھظ… ط§ظ„ط­ظپط¸", deleted: "طھظ… ط§ظ„ط­ط°ظپ",
+      bad_json: "ط§ظ„ظ…ظ„ظپ ط؛ظٹط± طµط§ظ„ط­", imported: "طھظ… ط§ظ„ط§ط³طھظٹط±ط§ط¯", confirm_wipe: "ظ…طھط£ظƒط¯طں ط±ط§ط­ ظٹظ†ط­ط°ظپ ط§ظ„ظƒظ„"
+    },
+    en: {
+      nav_home: "Home", nav_mods: "Mods", nav_settings: "Settings",
+      hen_title: "Launch HEN",
+      hen_desc: "Open the jailbreak engine (14.04 chain) and run HEN on your console.",
+      hen_launch: "Launch HEN",
+      hen_note: "Make sure the network is connected and you are on a supported firmware. The engine checks the firmware automatically.",
+      spoof_title: "Spoofer",
+      spoof_desc: "Pick the version the console should report. Your choice is saved.",
+      spoof_pick: "Version",
+      spoof_note: "Spoofing does not open PSN: Sony verifies the version server-side at sign-in.",
+      status_title: "Console status",
+      svc_title: "HEN services",
+      svc_desc: "When HEN runs it starts: FTP on port 2121 (anonymous) and BinLoader on 9090 for receiving payloads.",
+      save: "Save", add: "Add",
+      mods_title: "Game Mods",
+      mods_desc: "Add your games and their mods (name + link + notes). Everything is stored in the console browser.",
+      mods_game: "Game (ID + name)",
+      backup_title: "Backup",
+      export: "Export JSON", import: "Import JSON",
+      backup_note: "Export your list to a file, or import it on another console.",
+      set_lang: "Language", set_data: "Data",
+      set_data_desc: "Delete all saved mods and settings from this browser.",
+      set_wipe: "Wipe all data",
+      about: "sunHEN - your own HEN launcher and game-mods manager for jailbroken PS4. Built on the public 14.04 exploit chain.",
+      add_mod: "Add mod", mod_name: "Name", mod_url: "Link / path", mod_note: "Note",
+      no_games: "No games yet - add one above.", no_mods: "No mods for this game.",
+      del: "Delete", on: "On", off: "Off", saved: "Saved", deleted: "Deleted",
+      bad_json: "Invalid file", imported: "Imported", confirm_wipe: "Sure? Everything will be deleted"
+    },
+    fr: {
+      nav_home: "Accueil", nav_mods: "Mods", nav_settings: "Rأ©glages",
+      hen_title: "Lancer HEN",
+      hen_desc: "Ouvre le moteur de jailbreak (chaأ®ne 14.04) et lance HEN sur ta console.",
+      hen_launch: "Lancer HEN",
+      hen_note: "Vأ©rifie la connexion rأ©seau et que ton firmware est pris en charge. Le moteur dأ©tecte le firmware tout seul.",
+      spoof_title: "Spoof",
+      spoof_desc: "Choisis la version que la console doit afficher. Ton choix est sauvegardأ©.",
+      spoof_pick: "Version",
+      spoof_note: "Le spoof n'ouvre pas le PSN : Sony vأ©rifie la version cأ´tأ© serveur أ  la connexion.",
+      status_title: "أ‰tat de la console",
+      svc_title: "Services HEN",
+      svc_desc: "Quand HEN tourne : FTP sur le port 2121 (anonyme) et BinLoader sur 9090 pour recevoir des payloads.",
+      save: "Sauver", add: "Ajouter",
+      mods_title: "Mods de jeux",
+      mods_desc: "Ajoute tes jeux et leurs mods (nom + lien + notes). Tout est stockأ© dans le navigateur de la console.",
+      mods_game: "Jeu (ID + nom)",
+      backup_title: "Sauvegarde",
+      export: "Exporter JSON", import: "Importer JSON",
+      backup_note: "Exporte ta liste dans un fichier, ou importe-la sur une autre console.",
+      set_lang: "Langue", set_data: "Donnأ©es",
+      set_data_desc: "Supprime tous les mods et rأ©glages enregistrأ©s dans ce navigateur.",
+      set_wipe: "Tout supprimer",
+      about: "sunHEN - ton lanceur HEN et gestionnaire de mods pour PS4 jailbreakأ©e. Basأ© sur la chaأ®ne d'exploit 14.04 publique.",
+      add_mod: "Ajouter un mod", mod_name: "Nom", mod_url: "Lien / chemin", mod_note: "Note",
+      no_games: "Aucun jeu - ajoute-en un ci-dessus.", no_mods: "Aucun mod pour ce jeu.",
+      del: "Supprimer", on: "Actif", off: "Inactif", saved: "Sauvegardأ©", deleted: "Supprimأ©",
+      bad_json: "Fichier invalide", imported: "Importأ©", confirm_wipe: "Sأ»r ? Tout sera supprimأ©"
+    },
+    es: {
+      nav_home: "Inicio", nav_mods: "Mods", nav_settings: "Ajustes",
+      hen_title: "Lanzar HEN",
+      hen_desc: "Abre el motor de jailbreak (cadena 14.04) y ejecuta HEN en tu consola.",
+      hen_launch: "Lanzar HEN",
+      hen_note: "Asegأ؛rate de tener red y estar en un firmware compatible. El motor detecta el firmware automأ،ticamente.",
+      spoof_title: "Spoof",
+      spoof_desc: "Elige la versiأ³n que la consola debe mostrar. Tu elecciأ³n queda guardada.",
+      spoof_pick: "Versiأ³n",
+      spoof_note: "El spoof no abre PSN: Sony verifica la versiأ³n en su servidor al iniciar sesiأ³n.",
+      status_title: "Estado de la consola",
+      svc_title: "Servicios HEN",
+      svc_desc: "Cuando HEN se ejecuta: FTP en el puerto 2121 (anأ³nimo) y BinLoader en 9090 para recibir payloads.",
+      save: "Guardar", add: "Aأ±adir",
+      mods_title: "Mods de juegos",
+      mods_desc: "Aأ±ade tus juegos y sus mods (nombre + enlace + notas). Todo se guarda en el navegador de la consola.",
+      mods_game: "Juego (ID + nombre)",
+      backup_title: "Copia de seguridad",
+      export: "Exportar JSON", import: "Importar JSON",
+      backup_note: "Exporta tu lista a un archivo o impأ³rtala en otra consola.",
+      set_lang: "Idioma", set_data: "Datos",
+      set_data_desc: "Borra todos los mods y ajustes guardados en este navegador.",
+      set_wipe: "Borrar todo",
+      about: "sunHEN - tu lanzador HEN y gestor de mods para PS4 con jailbreak. Basado en la cadena de exploit 14.04 pأ؛blica.",
+      add_mod: "Aأ±adir mod", mod_name: "Nombre", mod_url: "Enlace / ruta", mod_note: "Nota",
+      no_games: "Sin juegos - aأ±ade uno arriba.", no_mods: "Sin mods para este juego.",
+      del: "Borrar", on: "Activo", off: "Inactivo", saved: "Guardado", deleted: "Borrado",
+      bad_json: "Archivo invأ،lido", imported: "Importado", confirm_wipe: "آ؟Seguro? Se borrarأ، todo"
+    }
+  };
+
+  var lang = localStorage.getItem("sunhen_lang") || "ar";
+  function t(k) { return (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k; }
+
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = (lang === "ar") ? "rtl" : "ltr";
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      el.textContent = t(el.getAttribute("data-i18n"));
+    });
+    document.querySelectorAll("[data-lang]").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-lang") === lang);
+    });
+  }
+  function setLang(l) { lang = l; localStorage.setItem("sunhen_lang", l); applyLang(); }
+
+  /* ---------------- tabs ---------------- */
+  document.querySelectorAll("nav button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll("nav button").forEach(function (x) { x.classList.remove("active"); });
+      document.querySelectorAll(".tab").forEach(function (x) { x.classList.remove("active"); });
+      b.classList.add("active");
+      document.getElementById("tab-" + b.getAttribute("data-tab")).classList.add("active");
+    });
+  });
+
+  /* ---------------- toast ---------------- */
+  var toastTimer = null;
+  function toast(msg) {
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.style.display = "none"; }, 2200);
+  }
+
+  /* ---------------- mods store ---------------- */
+  var STORE = "sunhen_mods";
+  function getStore() {
+    try { return JSON.parse(localStorage.getItem(STORE) || "{}"); } catch (e) { return {}; }
+  }
+  function setStore(o) { localStorage.setItem(STORE, JSON.stringify(o)); }
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function renderMods() {
+    var box = document.getElementById("gameList");
+    var st = getStore();
+    var ids = Object.keys(st);
+    box.innerHTML = "";
+    if (!ids.length) {
+      box.innerHTML = '<div class="card empty">' + esc(t("no_games")) + "</div>";
+      return;
+    }
+    ids.forEach(function (gid) {
+      var g = st[gid];
+      var card = document.createElement("div");
+      card.className = "card";
+      card.style.padding = "0";
+      card.style.overflow = "hidden";
+
+      var head = document.createElement("div");
+      head.className = "game-head";
+      head.innerHTML = "<b>" + esc(g.title || gid) + '</b> <span class="gid">' + esc(gid) +
+        '</span> <button class="btn danger" data-del-game="' + esc(gid) + '">' + esc(t("del")) + "</button>";
+      card.appendChild(head);
+
+      (g.mods || []).forEach(function (m, i) {
+        var it = document.createElement("div");
+        it.className = "mod-item";
+        it.innerHTML =
+          '<span class="nm">' + esc(m.name) + "</span>" +
+          (m.url ? '<a class="lnk" href="' + esc(m.url) + '" target="_blank">' + esc(m.url) + "</a>" : "") +
+          (m.note ? '<span class="nt">' + esc(m.note) + "</span>" : "") +
+          '<span class="sp">' +
+          '<span class="tag ' + (m.on ? "on" : "") + '" data-toggle="' + esc(gid) + "|" + i + '">' + (m.on ? t("on") : t("off")) + "</span>" +
+          '<button class="btn danger" data-del-mod="' + esc(gid) + "|" + i + '">' + esc(t("del")) + "</button>" +
+          "</span>";
+        card.appendChild(it);
+      });
+
+      if (!(g.mods || []).length) {
+        var e = document.createElement("div");
+        e.className = "empty";
+        e.textContent = t("no_mods");
+        card.appendChild(e);
+      }
+
+      var addBox = document.createElement("div");
+      addBox.className = "mod-item";
+      addBox.innerHTML =
+        '<input type="text" placeholder="' + esc(t("mod_name")) + '" data-f="name" style="flex:1 1 100px">' +
+        '<input type="text" placeholder="' + esc(t("mod_url")) + '" data-f="url" style="flex:2 1 140px">' +
+        '<input type="text" placeholder="' + esc(t("mod_note")) + '" data-f="note" style="flex:1 1 100px">' +
+        '<button class="btn" data-add-mod="' + esc(gid) + '">' + esc(t("add_mod")) + "</button>";
+      card.appendChild(addBox);
+
+      box.appendChild(card);
+    });
+  }
+
+  document.addEventListener("click", function (ev) {
+    var el = ev.target;
+    if (!(el instanceof HTMLElement)) return;
+    var st = getStore();
+
+    if (el.matches("[data-del-game]")) {
+      delete st[el.getAttribute("data-del-game")];
+      setStore(st); renderMods(); toast(t("deleted"));
+    } else if (el.matches("[data-del-mod]")) {
+      var p = el.getAttribute("data-del-mod").split("|");
+      st[p[0]].mods.splice(Number(p[1]), 1);
+      setStore(st); renderMods(); toast(t("deleted"));
+    } else if (el.matches("[data-toggle]")) {
+      var q = el.getAttribute("data-toggle").split("|");
+      var m = st[q[0]].mods[Number(q[1])];
+      m.on = !m.on;
+      setStore(st); renderMods();
+    } else if (el.matches("[data-add-mod]")) {
+      var gid = el.getAttribute("data-add-mod");
+      var card = el.closest(".mod-item");
+      var name = card.querySelector('[data-f="name"]').value.trim();
+      var url = card.querySelector('[data-f="url"]').value.trim();
+      var note = card.querySelector('[data-f="note"]').value.trim();
+      if (!name) return;
+      if (!st[gid].mods) st[gid].mods = [];
+      st[gid].mods.push({ name: name, url: url, note: note, on: true, ts: Date.now() });
+      setStore(st); renderMods(); toast(t("saved"));
+    }
+  });
+
+  document.getElementById("gameAdd").addEventListener("click", function () {
+    var gid = document.getElementById("gameId").value.trim().toUpperCase();
+    var title = document.getElementById("gameTitle").value.trim();
+    if (!gid) return;
+    var st = getStore();
+    if (!st[gid]) st[gid] = { title: title || gid, mods: [] };
+    else if (title) st[gid].title = title;
+    setStore(st);
+    document.getElementById("gameId").value = "";
+    document.getElementById("gameTitle").value = "";
+    renderMods(); toast(t("saved"));
+  });
+
+  /* ---------------- backup ---------------- */
+  document.getElementById("exportBtn").addEventListener("click", function () {
+    var blob = new Blob([JSON.stringify(getStore(), null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "sunhen-mods-" + new Date().toISOString().slice(0, 10) + ".json";
+    a.click();
+  });
+  document.getElementById("importBtn").addEventListener("click", function () {
+    document.getElementById("importFile").click();
+  });
+  document.getElementById("importFile").addEventListener("change", function (ev) {
+    var f = ev.target.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var data = JSON.parse(r.result);
+        setStore(data); renderMods(); toast(t("imported"));
+      } catch (e) { toast(t("bad_json")); }
+    };
+    r.readAsText(f);
+  });
+
+  /* ---------------- spoof choice ---------------- */
+  var SPOOF = "sunhen_spoof";
+  var savedSpoof = localStorage.getItem(SPOOF) || "";
+  if (savedSpoof) {
+    var sel = document.getElementById("spoofSel");
+    var opt = Array.from(sel.options).find(function (o) { return o.value === savedSpoof; });
+    if (opt) sel.value = savedSpoof;
+    else document.getElementById("spoofCustom").value = savedSpoof;
+  }
+  document.getElementById("spoofSave").addEventListener("click", function () {
+    var v = document.getElementById("spoofCustom").value.trim() ||
+            document.getElementById("spoofSel").value;
+    if (!v) return;
+    localStorage.setItem(SPOOF, v);
+    toast(t("saved") + ": " + v);
+  });
+
+  /* ---------------- settings ---------------- */
+  document.getElementById("wipeBtn").addEventListener("click", function () {
+    if (!confirm(t("confirm_wipe"))) return;
+    localStorage.removeItem(STORE);
+    localStorage.removeItem(SPOOF);
+    renderMods();
+    toast(t("deleted"));
+  });
+
+  document.querySelectorAll("[data-lang]").forEach(function (b) {
+    b.addEventListener("click", function () { setLang(b.getAttribute("data-lang")); });
+  });
+
+  /* ---------------- init ---------------- */
+  applyLang();
+  renderMods();
+
+  (function () {
+    var info = [];
+    try { info.push("UA: " + navigator.userAgent); } catch (e) {}
+    try { info.push("lang: " + navigator.language); } catch (e) {}
+    try { info.push("screen: " + screen.width + "x" + screen.height); } catch (e) {}
+    try { if (performance && performance.memory)
+      info.push("JS heap: " + Math.round(performance.memory.usedJSHeapSize / 1048576) + " MB"); } catch (e) {}
+    try { info.push("origin: " + location.host); } catch (e) {}
+    var el = document.getElementById("devInfo");
+    if (el) el.innerHTML = info.map(function (x) {
+      return x.replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; });
+    }).join("<br>");
+  })();
+})();
+</script>
+</body>
+</html>
