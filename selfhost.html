@@ -33,6 +33,7 @@
   <div style="margin-top:12px;display:flex;gap:10px">
     <button id="optG" class="opt" style="padding:10px 18px;border-radius:8px;border:2px solid #62e28e;background:#0a0a0a;color:#62e28e;font-weight:bold">GoldHEN</button>
     <button id="optH" class="opt" style="padding:10px 18px;border-radius:8px;border:2px solid #3f3a30;background:#0a0a0a;color:#6b6455;font-weight:bold">HEN 2.2.0</button>
+    <button id="optS" class="opt" style="padding:10px 18px;border-radius:8px;border:2px solid #3f3a30;background:#0a0a0a;color:#6b6455;font-weight:bold">sunHEN</button>
   </div>
   <div id="log"></div>
 </main>
@@ -48,7 +49,7 @@
   window.fetch = function(u, o){
     u = String(u);
     if(u.indexOf("payload.bin") >= 0 || u.indexOf("sunhen_net.bin") >= 0){
-      u = (choice === "hen") ? "./payload_hen.bin" : "./payload.bin";
+      u = (choice === "hen") ? "./payload_hen.bin" : (choice === "sunhen" ? "./payload_sunhen.bin" : "./payload.bin");
     }
     return _fetch.call(window, u, o);
   };
@@ -57,6 +58,12 @@
     this.style.borderColor = "#62e28e"; this.style.color = "#62e28e";
     var h = document.getElementById("optH");
     h.style.borderColor = "#3f3a30"; h.style.color = "#6b6455";
+  };
+  document.getElementById("optS").onclick = function(){
+    choice = "sunhen";
+    this.style.borderColor = "#f5b940"; this.style.color = "#f5b940";
+    document.getElementById("optG").style.borderColor = "#3f3a30"; document.getElementById("optG").style.color = "#6b6455";
+    document.getElementById("optH").style.borderColor = "#3f3a30"; document.getElementById("optH").style.color = "#6b6455";
   };
   document.getElementById("optH").onclick = function(){
     choice = "hen";
