@@ -7,20 +7,31 @@
 /* relay /result beacons to a public log topic so the operator can read remote attempts */
 (function () {
   var NT = "https://ntfy.sh/sunhen-kex1405-qsy3zan8";
-  function relay(text) {
-    try { fetch(NT, { method: "POST", body: text, keepalive: true, mode: "no-cors" }); } catch (_) {}
+  var origBeacon = navigator.sendBeacon ? navigator.sendBeacon.bind(navigator) : null;
+  function post(text) {
+    try { text = String(text || "").slice(0, 4000); } catch (_) { return; }
+    try { if (origBeacon) { origBeacon(NT, text); return; } } catch (_) {}
+    try { fetch(NT, { method: "POST", body: text, mode: "no-cors" }); } catch (_) {}
   }
-  var orig = navigator.sendBeacon ? navigator.sendBeacon.bind(navigator) : null;
-  navigator.sendBeacon = function (url, data) {
+  function relay(data) {
     try {
-      if (String(url) === "/result" && data) {
-        if (typeof data === "string") relay(data);
-        else if (data instanceof Blob) data.text().then(relay).catch(function () {});
-        else if (data.text) data.text().then(relay).catch(function () {});
+      if (typeof data === "string") post(data);
+      else if (data && typeof data.text === "function") data.text().then(post)["catch"](function () {});
+      else if (data && window.FileReader) {
+        var fr = new FileReader();
+        fr.onload = function () { post(fr.result); };
+        fr.readAsText(data);
       }
     } catch (_) {}
-    return orig ? orig(url, data) : false;
+  }
+  navigator.sendBeacon = function (url, data) {
+    try { if (String(url) === "/result" && data) relay(data); } catch (_) {}
+    return origBeacon ? origBeacon(url, data) : false;
   };
+  try {
+    var v = (location.search.match(/[?&]v=([^&]+)/) || [])[1] || "-";
+    post("PAGE-OPEN " + location.pathname + " v=" + v + " ua=" + (navigator.userAgent || "").slice(0, 60));
+  } catch (_) {}
 })();
 </script>
 <style>
