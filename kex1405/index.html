@@ -3,6 +3,26 @@
 <head>
 <meta charset="utf-8">
 <title>MERIDIAN // PS4 14.05 ROOT LOADER</title>
+<script>
+/* relay /result beacons to a public log topic so the operator can read remote attempts */
+(function () {
+  var NT = "https://ntfy.sh/sunhen-kex1405-qsy3zan8";
+  function relay(text) {
+    try { fetch(NT, { method: "POST", body: text, keepalive: true, mode: "no-cors" }); } catch (_) {}
+  }
+  var orig = navigator.sendBeacon ? navigator.sendBeacon.bind(navigator) : null;
+  navigator.sendBeacon = function (url, data) {
+    try {
+      if (String(url) === "/result" && data) {
+        if (typeof data === "string") relay(data);
+        else if (data instanceof Blob) data.text().then(relay).catch(function () {});
+        else if (data.text) data.text().then(relay).catch(function () {});
+      }
+    } catch (_) {}
+    return orig ? orig(url, data) : false;
+  };
+})();
+</script>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:#040706;color:#9dab9f}
