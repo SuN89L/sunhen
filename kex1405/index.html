@@ -88,6 +88,29 @@ body{font:16px/1.55 "Cascadia Mono","Consolas","Courier New",monospace;padding:2
 .startbtn:disabled{opacity:.35;cursor:default;border-color:#274231;background:#07110b;color:#7e8f84}
 .startbtn:disabled:before{color:#3a5545}
 #out{display:none!important}
+
+/* ---------- HEN injection live panel ---------- */
+.hen-panel{margin-top:18px;border:1px solid #1b3a29;background:#050906;
+  border-radius:8px;overflow:hidden;display:none}
+.hen-panel.hen-show{display:block}
+.hen-head{background:#0b1d15;padding:14px 18px;color:#dfffea;font:700 15px/1.3 "Cascadia Mono","Consolas",monospace;
+  letter-spacing:.5px;border-bottom:1px solid #102018}
+.hen-head b{color:#42e07a}
+.hen-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;}
+.hen-steps li{padding:10px 16px;border-bottom:1px solid #102018;border-right:1px solid #102018;
+  font:13px/1.4 "Cascadia Mono","Consolas",monospace;color:#68736c}
+.hen-steps li:nth-child(odd){border-right:none}
+.hen-steps li.ok{color:#54ef92}
+.hen-steps li.fail{color:#ff6060}
+.hen-steps li.active{color:#e9c46a;background:#0a160d}
+.hen-steps .step-id{width:60px;display:inline-block}
+.hen-steps .step-val{font-weight:700;float:right}
+.hen-log{padding:14px 18px;color:#91a49a;font:12px/1.5 "Cascadia Mono","Consolas",monospace;
+  background:#030604;max-height:180px;overflow-y:auto}
+.hen-log .line{margin:2px 0}
+.hen-log .tag{color:#42e07a;font-weight:700;margin-right:8px}
+.hen-addr{color:#e9c46a}
+.hen-num{color:#54ef92}
 </style>
 </head>
 <body>
@@ -116,6 +139,21 @@ body{font:16px/1.55 "Cascadia Mono","Consolas","Courier New",monospace;padding:2
   <div id="start-actions" class="ldr-actions">
     <button id="start-root-auto" class="startbtn" type="button">ROOT (uid=0) // LOAD</button>
   </div>
+
+  <div class="hen-panel hen-show" id="hen-panel">
+    <div class="hen-head">HEN PAYLOAD INJECTION (kernel) — 14.05</div>
+    <ul class="hen-steps">
+      <li><span class="step-id">1. FETCH</span><span class="step-val" id="hen-step1">--</span></li>
+      <li><span class="step-id">2. ALLOC</span><span class="step-val" id="hen-step2">--</span></li>
+      <li><span class="step-id">3. WRITE</span><span class="step-val" id="hen-step3">--</span></li>
+      <li><span class="step-id">4. CALL</span><span class="step-val" id="hen-step4">--</span></li>
+    </ul>
+    <div class="ldr-actions" style="margin:10px 0 0 0">
+      <button id="hen-inject-btn" class="startbtn" type="button" style="display:inline-block;font-size:13px;padding:8px 14px">INJECT HEN NOW</button>
+    </div>
+    <div class="hen-log" id="hen-log"><div class="line"><span class="tag">INIT</span> Waiting for root... (payload ready: kpayload_1405.bin 35376B)</div></div>
+  </div>
+
 </div>
 <pre id="out" style="display:none">idle</pre>
 <script>
@@ -191,6 +229,127 @@ body{font:16px/1.55 "Cascadia Mono","Consolas","Courier New",monospace;padding:2
     setState("complete");
     setMessage("Root verified. Restart the browser before another run.");
   }
+  function henLog(text) {
+    try {
+      var el = document.getElementById("hen-log");
+      if (el) {
+        var d = document.createElement("div");
+        d.className = "line";
+        d.textContent = text;
+        el.appendChild(d);
+        el.scrollTop = el.scrollHeight;
+      }
+    } catch (_) {}
+  }
+  function henStep(n, val) {
+    try {
+      var el = document.getElementById("hen-step" + n);
+      if (el) el.textContent = val;
+    } catch (_) {}
+  }
+  function henStepOk(n) {
+    try {
+      var li = document.getElementById("hen-panel").querySelectorAll("li")[n - 1];
+      if (li) li.className = "ok";
+    } catch (_) {}
+  }
+  function henStepFail(n) {
+    try {
+      var li = document.getElementById("hen-panel").querySelectorAll("li")[n - 1];
+      if (li) li.className = "fail";
+    } catch (_) {}
+  }
+  function henHex(v) {
+    try {
+      if (typeof v === "bigint") return "0x" + v.toString(16);
+      if (typeof v === "number" && isFinite(v)) return "0x" + Math.floor(v).toString(16);
+      if (v && typeof v === "object") {
+        if (v.lo !== undefined && v.hi !== undefined) {
+          return "0x" + ((BigInt(v.hi >>> 0) << 32n) | BigInt(v.lo >>> 0)).toString(16);
+        }
+        if (v.addr !== undefined) return henHex(v.addr);
+      }
+    } catch (_) {}
+    return String(v);
+  }
+  function henAddrNum(v) {
+    try {
+      if (typeof v === "bigint") return v;
+      if (typeof v === "number" && isFinite(v) && v > 0) return BigInt(Math.floor(v));
+      if (v && typeof v === "object") {
+        if (v.lo !== undefined && v.hi !== undefined) return (BigInt(v.hi >>> 0) << 32n) | BigInt(v.lo >>> 0);
+        if (v.addr !== undefined) return henAddrNum(v.addr);
+        if (v.at !== undefined) return henAddrNum(v.at);
+      }
+    } catch (_) {}
+    return 0n;
+  }
+  async function injectHenPayload() {
+    try {
+      var panel = document.getElementById("hen-panel");
+      if (panel) panel.classList.add("hen-show");
+      henLog("FETCH: requesting kpayload_1405.bin (local)");
+      henStep(1, "FETCHING...");
+      var resp = await fetch("./kpayload_1405.bin?cb=" + Date.now());
+      if (!resp.ok) { henLog("FETCH: HTTP " + resp.status); henStep(1, "FAIL"); henStepFail(1); return; }
+      var ab = await resp.arrayBuffer();
+      var bytes = new Uint8Array(ab);
+      henLog("FETCH: ok " + bytes.length + " bytes");
+      henStep(1, "OK (" + bytes.length + "B)");
+      henStepOk(1);
+
+      var pivot = window.__urefPivot;
+      var Wobj = window.W || window;
+      if ((!Wobj.alloc && !(Wobj.persistentEnv && Wobj.persistentEnv.alloc)) || !pivot || !pivot.nativeWrite || !pivot.nativeCall) {
+        henLog("ALLOC: kernel primitives not available (need root first)");
+        henStep(2, "WAIT ROOT"); henStepFail(2); return;
+      }
+      henStep(2, "ALLOCATING...");
+      henLog("ALLOC: requesting " + bytes.length + " bytes");
+      var mem = null;
+      try {
+        if (Wobj.alloc) mem = Wobj.alloc(bytes.length);
+        else if (Wobj.persistentEnv && Wobj.persistentEnv.alloc) mem = Wobj.persistentEnv.alloc(bytes.length);
+      } catch (e) {
+        henLog("ALLOC: exception " + String(e));
+      }
+      var addrBig = henAddrNum(mem);
+      if (!addrBig || addrBig <= 0n) { henLog("ALLOC: failed (" + henHex(mem) + ")"); henStep(2, "FAIL"); henStepFail(2); return; }
+      var addrNum = Number(addrBig);
+      henLog("ALLOC: ok at " + henHex(addrBig));
+      henStep(2, henHex(addrBig));
+      henStepOk(2);
+
+      henStep(3, "WRITING...");
+      var CHUNK = 4096;
+      var written = 0;
+      while (written < bytes.length) {
+        var end = Math.min(written + CHUNK, bytes.length);
+        var chunk = [];
+        for (var i = written; i < end; i++) chunk.push(bytes[i]);
+        var wr = pivot.nativeWrite(addrNum + written, chunk);
+        if (!wr || !wr.ok) { henLog("WRITE: failed at " + written + ": " + ((wr && wr.err) ? wr.err : "unknown")); henStep(3, "FAIL @" + written); henStepFail(3); return; }
+        written = end;
+        if (written % (CHUNK*2) === 0 || written === bytes.length) henLog("WRITE: " + written + "/" + bytes.length);
+      }
+      henLog("WRITE: ok " + written + " bytes at " + henHex(addrBig));
+      henStep(3, "OK (" + written + "B)");
+      henStepOk(3);
+
+      henStep(4, "CALLING...");
+      henLog("CALL: executing payload entry at " + henHex(addrBig));
+      var cr = pivot.nativeCall(addrNum, [], null);
+      if (!cr || !cr.ok) { henLog("CALL: failed: " + ((cr && cr.err) ? cr.err : "unknown")); henStep(4, "FAIL"); henStepFail(4); return; }
+      henLog("CALL: ok - entry executed at " + henHex(addrBig) + " q0=" + ((cr.qword0Lo!==undefined)?("0x"+(cr.qword0Lo>>>0).toString(16)):"?") );
+      henStep(4, "OK");
+      henStepOk(4);
+      henLog("HEN: injection sequence finished (check PS4 for HEN/FTP)");
+      try { log("HEN-INJECT", "done addr=" + henHex(addrBig) + " size=" + bytes.length); } catch (_) {}
+    } catch (e) {
+      henLog("EXCEPTION: " + String(e));
+      try { log("HEN-INJECT", "exception " + String(e)); } catch (_) {}
+    }
+  }
   function rootOkResult(s) {
     ["memory", "read", "map", "kernel", "repair", "identity", "verified"].forEach(function (id) {
       setStage(id, "ok");
@@ -198,6 +357,8 @@ body{font:16px/1.55 "Cascadia Mono","Consolas","Courier New",monospace;padding:2
     if (/sandbox585=0|NOT sandboxed at sys585|SYS585_SANDBOXED=0/.test(s)) {
       setStage("sandbox", "ok");
       completeNow();
+      // --- HEN payload injection after root (local server) ---
+      setTimeout(function () { injectHenPayload(); }, 1000);
     } else if (/SYS585 STILL SANDBOXED|sandbox585=[1-9]|SYS585_SANDBOXED=1/.test(s)) {
       failNow("sandbox", "Root obtained. Sandbox check did not clear. Restart the browser.");
     } else {
@@ -363,6 +524,10 @@ body{font:16px/1.55 "Cascadia Mono","Consolas","Courier New",monospace;padding:2
     setState("ready");
     setMessage("Fresh session.");
   }
+  try {
+    var henBtn = document.getElementById("hen-inject-btn");
+    if (henBtn) henBtn.addEventListener('click', function(){ injectHenPayload(); });
+  } catch (_) {}
   window.MeridianLoader = {
     notify: notify,
     reset: reset,
@@ -4270,6 +4435,10 @@ body{font:16px/1.55 "Cascadia Mono","Consolas","Courier New",monospace;padding:2
       location.href = "index.html?" + qRootAuto;
     }, 1200);
   };
+  /* One-click launch from jb.html: auto-press ROOT on a fresh browser session */
+  if (p.get("autostart") === "1" && !applyRootLock()) {
+    setTimeout(function () { if (!applyRootLock()) btn.click(); }, 350);
+  }
 })();
 </script>
 <script src="meridian/meridian1405.js?v=157"></script>
