@@ -3,36 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SUNHEN // تشغيل الجلبريك 14.05</title>
+<title>SUNHEN // تشغيل GoldHEN مباشرة (بدون روت)</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:#040706;color:#9dab9f;
   font:16px/1.6 "Cascadia Mono","Consolas","Courier New",monospace;padding:24px 16px 40px}
 body{background:radial-gradient(ellipse at 50% -10%,rgba(70,255,140,.11),transparent 55%),#040706}
-.box{max-width:720px;margin:6vh auto 0;padding:28px 30px;border:1px solid #1b3a29;
+.box{max-width:720px;margin:5vh auto 0;padding:28px 30px;border:1px solid #1b3a29;
   background:linear-gradient(180deg,#08110c,#050a07);box-shadow:0 0 46px rgba(45,255,130,.08)}
 h1{margin:0 0 6px;font-size:20px;color:#dfffea;letter-spacing:.5px}
 .sub{margin:0 0 22px;color:#68736c;font-size:13px}
-.status{padding:14px 16px;border:1px solid #1b3a29;background:#030604;margin-bottom:20px;font-size:13px}
+.status{padding:14px 16px;border:1px solid #1b3a29;background:#030604;margin-bottom:16px;font-size:13px}
 .status .title{color:#42e07a;font-weight:700;margin-bottom:6px}
 .status .ports{color:#68736c;font-size:12px;margin-top:6px}
 .on{color:#54ef92!important}
 .off{color:#ff6060!important}
 .warn{color:#e9c46a!important}
-button{display:block;width:100%;margin:10px 0;padding:16px 20px;cursor:pointer;
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 16px}
+label{color:#68736c;font-size:12px}
+input{background:#030604;color:#dfffea;border:1px solid #1b3a29;border-radius:4px;
+  padding:8px 10px;font:14px "Cascadia Mono","Consolas",monospace;width:160px;direction:ltr;text-align:left}
+button{display:block;width:100%;margin:10px 0;padding:18px 20px;cursor:pointer;
   border:1px solid #42e07a;background:#0b1d15;color:#dfffea;
-  font:700 17px/1.3 "Cascadia Mono","Consolas",monospace;letter-spacing:.5px}
+  font:700 18px/1.3 "Cascadia Mono","Consolas",monospace;letter-spacing:.5px}
 button:hover{background:#123524}
-button.secondary{border-color:#1b3a29;background:#050a07;color:#91a49a;font-size:14px;padding:11px 16px}
-.note{margin-top:20px;padding:12px 14px;border:1px solid #5a4724;background:#0f0b03;
-  color:#e9c46a;font-size:12.5px}
-.log{margin-top:14px;font-size:12px;color:#91a49a;min-height:20px}
+button:disabled{opacity:.45;cursor:default}
+button.secondary{border-color:#1b3a29;background:#050a07;color:#91a49a;font-size:13px;padding:10px 14px}
+.note{margin-top:18px;padding:12px 14px;border:1px solid #1b3a29;background:#050a07;
+  color:#91a49a;font-size:12.5px}
+.log{margin-top:14px;padding:10px 12px;background:#030604;border:1px solid #102018;
+  font:12px/1.6 "Cascadia Mono","Consolas",monospace;color:#91a49a;min-height:90px;max-height:220px;overflow:auto;direction:ltr;text-align:left}
+.log .ok{color:#54ef92}.log .bad{color:#ff6060}.log .hi{color:#e9c46a}
 </style>
 </head>
 <body>
 <div class="box">
-  <h1>تشغيل الجلبريك — PS4 14.05</h1>
-  <p class="sub">SUNHEN / 1405KEX + HEN payload (kpayload_1405.bin) · سيرفر محلي</p>
+  <h1>تشغيل GoldHEN مباشرة — بدون روت</h1>
+  <p class="sub">يرسل بايلود GoldHEN 2.2.0 BETA إلى BinLoader (9090) مباشرة · ما يشغّل سلسلة 1405KEX</p>
 
   <div class="status" id="status">
     <div class="title" id="st-title">جاري فحص السوني...</div>
@@ -40,59 +47,118 @@ button.secondary{border-color:#1b3a29;background:#050a07;color:#91a49a;font-size
     <div class="ports" id="st-ports"></div>
   </div>
 
-  <button id="go" type="button">تشغيل الجلبريك (ROOT + HEN)</button>
-  <button class="secondary" id="go-manual" type="button">فتح الصفحة الكاملة (زر ROOT يدوي)</button>
+  <div class="row">
+    <label>IP السوني</label><input id="ip" value="192.168.1.129" spellcheck="false">
+    <label>منفذ BinLoader</label><input id="port" value="9090" spellcheck="false" style="width:90px">
+  </div>
+
+  <button id="go" type="button">تشغيل GoldHEN الآن</button>
+  <button class="secondary" id="go-chain" type="button">خيار منفصل: سلسلة ROOT الكاملة 14.05 (1405KEX)</button>
+
+  <div class="log" id="log"></div>
 
   <div class="note">
-    <b>قبل الضغط:</b> أطفئ السوني إطفاءً كاملاً (Turn Off، مو Rest Mode) ← شغّله ← افتح المتصفح أول شي ← اضغط الزر مرة وحدة.
-    إذا ظهر كراش أو «فشل»، أعد الإطفاء الكامل وجرّب من جديد (كل جلسة نظيفة = فرصة جديدة).
+    يشتغل مباشرة لأن GoldHEN / HEN محمّل أصلاً على السوني (BinLoader مفتوح).
+    إذا السوني مطفى أو ما فيه HEN أصلاً، لازم تُحمّل الثغرة أول مرة من زر السلسلة المنفصل، وبعدها ترجع تستخدم هذا الزر.
   </div>
-  <div class="log" id="log"></div>
 </div>
 <script>
 (function () {
-  var IP = (location.search.match(/[?&]ip=([^&]+)/) || [])[1] || "192.168.1.129";
+  var q = new URLSearchParams(location.search);
+  var ipEl = document.getElementById("ip");
+  var portEl = document.getElementById("port");
+  if (q.get("ip")) ipEl.value = q.get("ip");
+  if (q.get("port")) portEl.value = q.get("port");
+
   var stTitle = document.getElementById("st-title");
   var stBody = document.getElementById("st-body");
   var stPorts = document.getElementById("st-ports");
   var logEl = document.getElementById("log");
-  function say(t) { logEl.textContent = t; }
+  var go = document.getElementById("go");
+
+  function say(t, cls) {
+    var d = document.createElement("div");
+    if (cls) d.className = cls;
+    d.textContent = "[" + new Date().toTimeString().slice(0,8) + "] " + t;
+    logEl.appendChild(d);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
 
   function check() {
-    fetch("./status?ip=" + encodeURIComponent(IP) + "&t=" + Date.now())
+    fetch("./status?ip=" + encodeURIComponent(ipEl.value) + "&t=" + Date.now())
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (d) {
         var p = d.ports || {};
         var ftp = p["2121"], bin = p["9090"], klog = p["3232"];
         if (d.hen) {
           stTitle.className = "title on";
-          stTitle.textContent = "الجلبريك شغال ✓ (" + IP + ")";
-          stBody.textContent = (ftp && ftp.banner) ? ftp.banner : "GoldHEN / HEN نشط";
+          stTitle.textContent = "GoldHEN / HEN نشط ✓ (" + d.ip + ")";
+          stBody.textContent = (ftp && ftp.banner) ? ftp.banner : "خدمات HEN تعمل";
         } else {
           stTitle.className = "title warn";
-          stTitle.textContent = "ما فيه HEN حالياً (" + IP + ")";
-          stBody.textContent = "اضغط «تشغيل الجلبريك» بعد Cold boot";
+          stTitle.textContent = "ما فيه HEN حالياً (" + d.ip + ")";
+          stBody.textContent = "لا يوجد BinLoader مفتوح — حمّل الثغرة أول مرة";
         }
         stPorts.textContent = "FTP 2121: " + (ftp && ftp.open ? "OPEN" : "closed") +
-          " | BinLoader 9090: " + (bin && bin.open ? "OPEN" : "closed") +
+          " | BinLoader " + portEl.value + ": " + (bin && bin.open ? "OPEN" : "closed") +
           " | klog 3232: " + (klog && klog.open ? "OPEN" : "closed");
       })
       ["catch"](function () {
         stTitle.className = "title warn";
-        stTitle.textContent = "فحص مباشر غير متاح على هذا الاستضافة";
-        stBody.textContent = "اضغط «تشغيل الجلبريك» لتحميل الصفحة";
-        stPorts.textContent = "IP السوني: " + IP;
+        stTitle.textContent = "فحص مباشر غير متاح على هذه الاستضافة";
+        stBody.textContent = "اضغط «تشغيل GoldHEN الآن» للإرسال من المتصفح";
+        stPorts.textContent = "IP السوني: " + ipEl.value;
       });
   }
   check();
   setInterval(check, 6000);
+  ipEl.addEventListener("change", check);
 
-  document.getElementById("go").onclick = function () {
-    say("جاري تشغيل سلسلة 14.05...");
-    location.href = "./index.html?v=157&autostart=1";
+  async function sendFromBrowser(ip, port) {
+    say("جلب goldhen.bin من الصفحة...", "hi");
+    var r = await fetch("./goldhen.bin?cb=" + Date.now());
+    if (!r.ok) throw new Error("fetch goldhen.bin HTTP " + r.status);
+    var bytes = new Uint8Array(await r.arrayBuffer());
+    say("إرسال " + bytes.length + " بايت إلى " + ip + ":" + port + " (BinLoader)", "hi");
+    await fetch("http://" + ip + ":" + port + "/", {
+      method: "POST", body: bytes, mode: "no-cors"
+    });
+    return bytes.length;
+  }
+
+  go.onclick = async function () {
+    var ip = ipEl.value.trim(), port = portEl.value.trim();
+    go.disabled = true;
+    logEl.innerHTML = "";
+    say("بدء تشغيل GoldHEN على " + ip + ":" + port + " (بدون روت)");
+    try {
+      var r = await fetch("./gold?ip=" + encodeURIComponent(ip) + "&port=" + encodeURIComponent(port) + "&file=goldhen.bin&t=" + Date.now());
+      if (r.status === 404) {
+        say("السيرفر المحلي غير متاح → الإرسال مباشرة من المتصفح", "hi");
+        var n = await sendFromBrowser(ip, port);
+        say("تم الإرسال (" + n + " بايت) ✓ تحقق من شاشة السوني / FTP", "ok");
+      } else {
+        var d = await r.json();
+        if (d.ok) {
+          say("تم إرسال " + d.sent + "/" + d.size + " بايت إلى BinLoader ✓", "ok");
+          if (d.banner) say("رد السوني: " + d.banner, "ok");
+          say("GoldHEN يعمل الآن (افحص FTP 2121 / الإعدادات)", "ok");
+        } else {
+          say("فشل الإرسال: " + (d.error || "خطأ غير معروف"), "bad");
+          say("جرب الإرسال مباشرة من المتصفح...", "hi");
+          var m = await sendFromBrowser(ip, port);
+          say("تم الإرسال البديل (" + m + " بايت) ✓", "ok");
+        }
+      }
+    } catch (e) {
+      say("خطأ: " + String(e), "bad");
+    } finally {
+      go.disabled = false;
+      setTimeout(check, 1500);
+    }
   };
-  document.getElementById("go-manual").onclick = function () {
-    say("فتح الصفحة الكاملة...");
+
+  document.getElementById("go-chain").onclick = function () {
     location.href = "./index.html?v=157";
   };
 })();
